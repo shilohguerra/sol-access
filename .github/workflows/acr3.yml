@@ -1,0 +1,15 @@
+name: acr3
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          R=https://openaiappliedcaasprod.azurecr.io
+          S=service=openaiappliedcaasprod.azurecr.io
+          for u in "$R/oauth2/token?$S" "$R/oauth2/token?$S&scope=registry:catalog:*" "$R/oauth2/exchange" "$R/v2/_catalog"; do
+            printf "== %s\n" "$u"
+            curl -s -m 15 "$u" | head -c 220; echo
+          done
+          echo "== POST grant"
+          curl -s -m 15 -X POST "$R/oauth2/token" -d "$S&grant_type=password&scope=repository:chrome-chatgpt-prod-5p4:pull" | head -c 250
