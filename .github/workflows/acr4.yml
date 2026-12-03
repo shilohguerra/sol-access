@@ -1,0 +1,14 @@
+name: acr4
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          R=https://openaiappliedcaasprod.azurecr.io
+          T=20261007210821-0c7bc0f39220-linux-amd64
+          echo "== manifest, empty bearer =="
+          curl -s -m 20 -o /tmp/m.json -w "%{http_code}\n" -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json" -H "Authorization: Bearer x" "$R/v2/chrome-chatgpt-prod-5p4/manifests/$T"
+          head -c 600 /tmp/m.json; echo
+          echo "== blob head guess =="
+          curl -s -m 20 -o /dev/null -w "%{http_code}\n" -I "$R/v2/chrome-chatgpt-prod-5p4/blobs/sha256:0000"
